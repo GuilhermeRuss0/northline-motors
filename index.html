@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northline Motors | Used cars and financing</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--fundo:#f3f4f2;--card:#fff;--texto:#1c2220;--azul:#14332b;--amarelo:#c9ad7f}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:17px/1.5 Barlow,Arial,sans-serif;background:var(--fundo);color:var(--texto)}
+h1,h2,h3,.preco{font-family:'Barlow Condensed',Arial Narrow,sans-serif;line-height:1.05}
+h1{font-size:clamp(2.6rem,8vw,5rem);max-width:13ch}
+h2{font-size:2.2rem;margin-bottom:20px}
+header,.hero,section,footer{padding:20px max(20px,calc((100% - 1040px)/2))}
+header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;background:var(--azul);color:#fff}
+header a{color:#fff;margin-left:18px;text-decoration:none}
+header a:first-child{margin:0}
+.hero{background:var(--azul);color:#fff;padding-top:48px;padding-bottom:64px;border-bottom:8px solid var(--amarelo)}
+.hero p{margin:16px 0 24px;max-width:48ch}
+section{padding-top:56px}
+.btn,button{display:inline-block;font:600 1rem Barlow,Arial,sans-serif;background:var(--amarelo);color:#14201c;border:0;border-radius:6px;padding:12px 20px;cursor:pointer;text-decoration:none}
+.filtros button{background:var(--card);margin:0 8px 8px 0}
+.filtros button[aria-pressed=true]{background:var(--azul);color:#fff}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:12px}
+.carro{background:var(--card);border-radius:10px;padding:20px}
+.carro svg{display:block;width:100%;height:auto;margin-bottom:14px;border-radius:6px;background:linear-gradient(#e9ebe8 68%,#cfd3ce 68%)}
+.carro h3{font-size:1.6rem}
+.preco{font-size:2rem;color:var(--azul);margin:8px 0 12px}
+form{display:grid;gap:14px;max-width:460px;background:var(--card);padding:24px;border-radius:10px}
+label{display:grid;gap:4px;font-weight:600}
+input,select{font:inherit;padding:10px;border:1px solid #9aa7b4;border-radius:6px;width:100%}
+#resultado{font-size:1.3rem;font-weight:600;color:var(--azul)}
+footer{margin-top:56px;background:#0d211c;color:#fff}
+body.dark{--fundo:#0f1613;--card:#19231f;--texto:#eef0ec}
+body.dark .preco,body.dark #resultado,body.dark #valorTroca{color:var(--amarelo)}
+.filtros input,.filtros select{width:auto;margin:0 8px 8px 0}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+dialog{margin:auto;border:0;border-radius:10px;padding:24px;max-width:min(640px,92vw);background:var(--card);color:var(--texto);overflow:auto}
+td,th{padding:6px 12px 6px 0;text-align:left}
+#valorTroca{font-size:1.3rem;font-weight:600;color:var(--azul)}
+:focus-visible{outline:3px solid #a8844a;outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <strong>Northline Motors</strong>
+  <nav><a href="#inventory">Inventory</a><a href="#financiar">Financing</a><a href="#trade">Trade-in</a><a href="#contato">Test drive</a> <button id="tema">Dark mode</button></nav>
+</header>
+
+<div class="hero">
+  <h1>Find the car that fits your road</h1>
+  <p>Inspected used cars, flexible financing and fair trade-in offers.</p>
+  <a class="btn" href="#inventory">Browse cars</a>
+</div>
+
+<section id="inventory">
+  <h2>Cars in stock</h2>
+  <div class="filtros">
+    <button data-tipo="All" aria-pressed="true">All</button>
+    <button data-tipo="Hatchback" aria-pressed="false">Hatchback</button>
+    <button data-tipo="Sedan" aria-pressed="false">Sedan</button>
+    <button data-tipo="SUV" aria-pressed="false">SUV</button>
+    <button data-tipo="Saved" aria-pressed="false">Saved</button>
+    <br>
+    <input id="busca" type="search" placeholder="Search by name" aria-label="Search by name">
+    <select id="ordem" aria-label="Sort cars"><option value="">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="new">Newest first</option></select>
+    <button id="comparar">Compare (0)</button>
+  </div>
+  <div class="grade" id="grade"></div>
+</section>
+<dialog id="janela"><div id="conteudo"></div><form method="dialog" style="padding:16px 0 0;background:none"><button>Close</button></form></dialog>
+
+<section id="financiar">
+  <h2>Estimate your monthly payment</h2>
+  <form onsubmit="return false">
+    <label>Car price ($)<input id="valor" type="number" min="0" value="22000"></label>
+    <label>Down payment ($)<input id="entrada" type="number" min="0" value="4000"></label>
+    <label>Term in months<select id="meses"><option>24</option><option>36</option><option selected>48</option><option>60</option></select></label>
+    <label>Annual interest rate (%)<input id="taxa" type="number" min="0" step="0.1" value="7.5"></label>
+    <p id="resultado" aria-live="polite"></p>
+    <small>Illustrative only. Final terms depend on credit approval.</small>
+  </form>
+</section>
+
+<section id="trade">
+  <h2>Value your trade-in</h2>
+  <form id="formTroca">
+    <label>Original price ($)<input id="original" type="number" min="1" required></label>
+    <label>Model year<input id="anoTroca" type="number" min="1990" max="2027" required></label>
+    <label>Mileage<input id="milhas" type="number" min="0" required></label>
+    <button>Get estimate</button>
+    <p id="valorTroca" aria-live="polite"></p>
+  </form>
+</section>
+
+<section id="contato">
+  <h2>Book a test drive</h2>
+  <form id="formContato">
+    <label>Your name<input id="nome" required></label>
+    <label>Car<input id="interesse" required></label>
+    <label>Date<input id="data" type="date" required></label>
+    <button>Send on WhatsApp</button>
+  </form>
+</section>
+
+<footer>Northline Motors, demo website. Monday to Saturday, 8 a.m. to 6 p.m.</footer>
+
+<script>
+const WHATSAPP = "0000000000000"; // replace with the dealership number
+const carros = [
+  ["Comet 1.0","Hatchback",2023,11200,14900,"#7b2432","Manual","Gasoline"],
+  ["Harbor LX","Sedan",2022,19800,18500,"#8d9499","Automatic","Gasoline"],
+  ["Summit Turbo","SUV",2024,5600,28900,"#1f3550","Automatic","Hybrid"],
+  ["Pixel City","Hatchback",2021,27900,12400,"#b39462","Manual","Gasoline"],
+  ["Meridian GT","Sedan",2023,13000,24700,"#2b2e31","Automatic","Hybrid"],
+  ["Ridgeback 4x4","SUV",2022,23600,22300,"#2f4a3c","Automatic","Diesel"]
+].map(([nome,tipo,ano,mi,preco,cor,cambio,comb])=>({nome,tipo,ano,mi,preco,cor,cambio,comb}));
+const $ = id => document.getElementById(id);
+const money = v => v.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+// [body, windows]
+const perfis = {
+  Hatchback:["M22 98C18 80 24 70 42 67L75 63C100 40 122 34 160 34C196 34 214 42 232 66C250 70 256 80 254 98Z","M88 63C106 46 124 41 148 41V63ZM156 41C186 41 201 48 216 63H156Z"],
+  Sedan:["M12 98C10 80 18 72 38 69L76 64C106 40 126 35 156 35C184 36 204 50 222 63L252 68C266 72 268 84 264 98Z","M90 63C112 46 128 42 146 42V63ZM154 42C178 43 190 50 206 63H154Z"],
+  SUV:["M20 98C16 76 22 66 44 62L78 58C94 34 104 28 130 28H212C232 30 240 46 246 62C256 68 256 82 254 98Z","M90 58C102 39 110 35 130 35H148V58ZM156 35H190V58H156ZM198 35H211C224 37 230 46 235 58H198Z"]
+};
+const roda = x => `<circle cx="${x}" cy="98" r="23" fill="#e9ebe8"/><circle cx="${x}" cy="98" r="20" fill="#151718"/><circle cx="${x}" cy="98" r="13" fill="#c5c9cc"/><path d="M${x} 86V110M${x-12} 98H${x+12}M${x-8} 90L${x+8} 106M${x+8} 90L${x-8} 106" stroke="#5d6368" stroke-width="2.5"/><circle cx="${x}" cy="98" r="3.5" fill="#2b2e31"/>`;
+const desenho = c => { const [corpo,vidros] = perfis[c.tipo]; return `<svg viewBox="0 0 280 140" aria-hidden="true">
+  <ellipse cx="140" cy="119" rx="128" ry="6" opacity=".18"/>
+  <path d="${corpo}" fill="${c.cor}"/><path d="${vidros}" fill="#9fb4bd"/>
+  <path d="M42 77H238" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M152 65V95M128 72h12M172 72h12" stroke="#000" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M22 77l18-3-2 7-16 2Z" fill="#fff4c2"/><path d="M252 75h-13l2 8h12Z" fill="#c0392b"/>
+  <path d="M42 98h196" stroke="#000" stroke-opacity=".3" stroke-width="5"/>
+  ${roda(68)}${roda(208)}</svg>`; };
+let salvos = [], comparados = [], tipoAtual = "All";
+try { salvos = JSON.parse(localStorage.getItem("saved")) || []; } catch {}
+
+function mostrar(){
+  const q = $("busca").value.toLowerCase(), o = $("ordem").value;
+  const lista = carros.filter(c =>
+    (tipoAtual==="All" || (tipoAtual==="Saved" ? salvos.includes(c.nome) : c.tipo===tipoAtual)) &&
+    c.nome.toLowerCase().includes(q));
+  if(o) lista.sort((a,b)=> o==="low" ? a.preco-b.preco : o==="high" ? b.preco-a.preco : b.ano-a.ano);
+  $("grade").innerHTML = lista.map(c=>{
+    const i = carros.indexOf(c);
+    return `<article class="carro">
+      ${desenho(c)}
+      <h3>${c.nome}</h3><p>${c.ano}, ${c.mi.toLocaleString("en-US")} miles</p>
+      <p class="preco">${money(c.preco)}</p>
+      <div class="acoes">
+        <button onclick="escolher(${i})">Test drive</button>
+        <button onclick="detalhes(${i})">Details</button>
+        <button onclick="salvar(${i})">${salvos.includes(c.nome)?"Unsave":"Save"}</button>
+        <label style="display:flex"><input type="checkbox" style="width:auto" onchange="marcar(${i},this)" ${comparados.includes(i)?"checked":""}>Compare</label>
+      </div></article>`;
+  }).join("") || "<p>No cars found. Try another filter or search.</p>";
+}
+
+function salvar(i){
+  const n = carros[i].nome;
+  salvos = salvos.includes(n) ? salvos.filter(x=>x!==n) : [...salvos,n];
+  try { localStorage.setItem("saved",JSON.stringify(salvos)); } catch {}
+  mostrar();
+}
+function marcar(i,box){
+  if(box.checked && comparados.length===3){ box.checked=false; abrir("<p>You can compare up to 3 cars.</p>"); return; }
+  comparados = box.checked ? [...comparados,i] : comparados.filter(x=>x!==i);
+  $("comparar").textContent = `Compare (${comparados.length})`;
+}
+function abrir(html){ $("conteudo").innerHTML = html; $("janela").showModal(); }
+function tabela(ids){
+  const linhas = [["Model","nome"],["Type","tipo"],["Year","ano"],["Miles","mi"],["Price","preco"],["Transmission","cambio"],["Fuel","comb"]];
+  return "<table>"+linhas.map(([t,k])=>`<tr><th>${t}</th>${ids.map(i=>`<td>${k==="preco"?money(carros[i][k]):carros[i][k]}</td>`).join("")}</tr>`).join("")+"</table>";
+}
+function detalhes(i){ abrir(tabela([i])); }
+function escolher(i){
+  $("interesse").value = carros[i].nome;
+  $("valor").value = carros[i].preco;
+  simular();
+  $("contato").scrollIntoView();
+}
+function simular(){
+  const total = $("valor").value - $("entrada").value, n = +$("meses").value, j = $("taxa").value/1200;
+  if(total<=0 || j<0){ $("resultado").textContent = "Check the values: the down payment must be below the price and the rate can't be negative."; return; }
+  const p = j ? total*j/(1-Math.pow(1+j,-n)) : total/n;
+  $("resultado").textContent = `${money(p)} per month, ${money(p*n)} in total payments`;
+}
+
+document.querySelectorAll("[data-tipo]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("[data-tipo]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  tipoAtual = b.dataset.tipo; mostrar();
+});
+$("busca").oninput = $("ordem").onchange = mostrar;
+$("comparar").onclick = ()=> abrir(comparados.length>1 ? tabela(comparados) : "<p>Select at least 2 cars to compare.</p>");
+$("tema").onclick = ()=> $("tema").textContent = document.body.classList.toggle("dark") ? "Light mode" : "Dark mode";
+["valor","entrada","meses","taxa"].forEach(id=>$(id).oninput=simular);
+$("formTroca").onsubmit = e => {
+  e.preventDefault();
+  const idade = Math.max(0, 2026-$("anoTroca").value);
+  const v = $("original").value * Math.pow(0.87,idade) * Math.max(0.6, 1-$("milhas").value/400000);
+  $("valorTroca").textContent = `Rough estimate: ${money(v)}. An inspection sets the final offer.`;
+};
+$("data").min = new Date().toLocaleDateString("en-CA");
+$("formContato").onsubmit = e => {
+  e.preventDefault();
+  const msg = `Hi! I'm ${$("nome").value} and I'd like to test drive the ${$("interesse").value} on ${$("data").value}.`;
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`,"_blank");
+};
+mostrar();
+simular();
+</script>
+</body>
+</html>
